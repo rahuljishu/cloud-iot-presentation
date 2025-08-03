@@ -1,0 +1,724 @@
+/* General Resets and Root Variables */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --background-color: #f6f6f6;
+  --sidebar-color: #e8e8e8;
+  --slide-background: #ffffff;
+  --text-color: #2c2c2c;
+  --accent-color: #007aff;
+  --border-color: #d1d1d1;
+  --code-background: #282c34;
+  --code-text: #abb2bf;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--background-color);
+  color: var(--text-color);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Main App Layout */
+.app-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.slide-viewer {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+.slide {
+  width: 100%;
+  height: 100%;
+  background-color: var(--slide-background);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  padding: 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.slide-image {
+  width: 100%;
+  max-height: 280px;      /* <-- ADD THIS LINE to control the height */
+  object-fit: contain;    /* <-- ADD THIS LINE to scale the image correctly */
+  border-radius: 8px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Sidebar Styling */
+.sidebar {
+  width: 240px;
+  background-color: var(--sidebar-color);
+  padding: 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+}
+
+.sidebar-title {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.sidebar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.sidebar-item {
+  padding: 12px 15px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 5px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-item:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-item.active {
+  background-color: var(--accent-color);
+  color: white;
+  font-weight: 500;
+}
+
+/* Controls Styling */
+.controls-container {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  padding: 8px 12px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.control-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  transition: color 0.2s ease;
+}
+
+.control-button:hover {
+  color: var(--accent-color);
+}
+
+.control-button:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+/* Specific Slide Content */
+.cover-slide h1 {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.cover-slide p {
+  font-size: 20px;
+  color: #666;
+}
+
+.simple-slide h2 {
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+.simple-slide p {
+    font-size: 18px;
+    line-height: 1.6;
+    max-width: 80%;
+    text-align: center;
+}
+
+.code-slide {
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.code-slide pre {
+  background-color: var(--code-background);
+  color: var(--code-text);
+  padding: 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 14px;
+  flex-grow: 1;
+}
+
+/* Hides the default cursor when highlight mode is on */
+.app-container.hide-cursor {
+  cursor: none;
+}
+
+/* Styles for the custom cursor highlighter */
+.cursor-highlighter {
+  position: fixed;
+  width: 32px;
+  height: 32px;
+  background-color: var(--accent-color);
+  border-radius: 50%;
+  opacity: 0.4;
+  pointer-events: none; /* Allows clicks to pass through */
+  z-index: 9999;
+  transition: transform 0.1s ease-out;
+}
+
+/* Styles for the new slide counter */
+.slide-counter {
+  font-size: 13px;
+  color: #555;
+  font-weight: 500;
+  padding: 0 10px;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* Give the highlight button an active state */
+.control-button.active {
+  color: var(--accent-color);
+}
+
+/* Styles for the NEW Title Slide Layout */
+.title-slide-layout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* This vertically centers the content */
+  align-items: center;
+  gap: 50px; /* This creates space between the top section and the main content */
+  height: 100%;
+  width: 100%;
+  text-align: center;
+}
+
+.title-slide-top-section {
+  /* This container holds the logo and college name */
+}
+
+.title-slide-top-section img {
+  max-width: 450px;
+  height: auto;
+}
+
+.college-name {
+  font-size: 30px;
+  font-weight: 600;
+  color: #333;
+  margin-top: 15px; /* Space between logo and text */
+}
+
+.title-slide-main-content h1 {
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--text-color);
+  margin: 0;
+}
+
+.pre-title {
+  color: #555;
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.presenter-details-block {
+  margin-top: 40px; /* This creates the space you highlighted below the title */
+}
+
+.presenter-details-block p {
+  margin: 5px 0; /* A little space between each line of text */
+}
+
+.presenter-name {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.presenter-role,
+.presenter-department {
+  font-size: 18px;
+  color: #555;
+}
+
+/* Styles for the Two-Column Slide Layout */
+.two-column-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+}
+
+.slide-title {
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 30px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border-color);
+  width: 100%;
+}
+
+.columns-container {
+  display: flex;
+  flex-grow: 1;
+  gap: 40px;
+  overflow-y: auto;
+  padding-right: 15px; 
+  padding-bottom: 10px; /* Ensures space at the very bottom when scrolled */
+   min-height: 0;
+}
+
+.column {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Styles for rich content within slides */
+.slide-paragraph {
+  font-size: 18px;
+  line-height: 1.6;
+  margin-top: 0;
+  margin-bottom: 25px;
+}
+
+.sub-heading {
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+.slide-list {
+  font-size: 17px;
+  line-height: 1.7;
+  padding-left: 20px;
+  margin-top: 0;
+}
+
+.slide-list li {
+  margin-bottom: 10px;
+}
+
+/* Styles for our new SVG Visual */
+.iot-visual-container {
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.iot-visual-svg {
+  width: 100%;
+  height: auto;
+}
+
+.iot-visual-svg .cloud-icon {
+  fill: var(--accent-color);
+  stroke: var(--accent-color);
+  stroke-width: 1;
+}
+
+.iot-visual-svg .device-icon {
+  fill: var(--text-color);
+  opacity: 0.8;
+}
+
+.iot-visual-svg .connection-line {
+  stroke: var(--border-color);
+  stroke-width: 2px;
+  stroke-dasharray: 5, 5;
+}
+
+.fact-box-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 25px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  padding: 15px;
+  border: 1px solid var(--border-color);
+}
+
+.fact-icon {
+  margin-right: 15px;
+  color: var(--accent-color);
+}
+
+.fact-text p {
+  margin: 0;
+}
+
+.fact-statistic {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.fact-description {
+  font-size: 15px;
+  color: #555;
+  line-height: 1.4;
+}
+
+/* Styles for the new ChallengeBox component */
+.challenge-box-container {
+  background-color: #f9f9f9;
+  border-left: 4px solid var(--accent-color);
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  border-radius: 0 8px 8px 0;
+}
+
+.challenge-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.challenge-icon {
+  color: var(--accent-color);
+  margin-right: 12px;
+}
+
+.challenge-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.challenge-description {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #555;
+  margin: 0;
+}
+
+/* Styles for the new BenefitBox component */
+.benefit-box-container {
+  background-color: #f6fbf8; /* A very light green background */
+  border-left: 4px solid #34d399; /* A positive green color */
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  border-radius: 0 8px 8px 0;
+}
+
+.benefit-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.benefit-icon {
+  color: #10b981; /* A matching green icon color */
+  margin-right: 12px;
+}
+
+.benefit-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.benefit-description {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #555;
+  margin: 0;
+}
+
+/* Style for the subtitle in the three-column layout */
+.three-column-subtitle {
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  color: #555;
+  margin-bottom: 30px;
+  padding: 0 20px;
+  line-height: 1.6;
+}
+
+/* Styles for ImageGridFourLayout */
+.image-grid-four-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.grid-four-container {
+  flex-grow: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 20px;
+}
+
+/* Styles for DeploymentModelCard */
+.deployment-card-container {
+  background-color: #fcfcfc;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.deployment-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 10px 0;
+}
+
+.deployment-description {
+  font-size: 15px;
+  line-height: 1.6;
+  flex-grow: 1; /* Pushes the footer content down */
+  color: #555;
+}
+
+.deployment-use-case-section {
+  margin-top: 15px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.deployment-use-case-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-color);
+  margin: 0 0 5px 0;
+}
+
+.deployment-use-case-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555;
+  margin: 0;
+}
+
+/* Comparison Table Styles */
+.comparison-table { margin-top: 25px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; font-size: 15px; }
+.comparison-row { display: flex; border-bottom: 1px solid var(--border-color); }
+.comparison-row:last-child { border-bottom: none; }
+.comparison-row.header { background-color: #f9f9f9; font-weight: 600; }
+.comparison-cell { padding: 12px 15px; width: 50%; }
+.comparison-cell:first-child { border-right: 1px solid var(--border-color); }
+.comparison-cell b { color: var(--accent-color); }
+
+/* Styles for the Analytics Hierarchy Visual */
+.analytics-visual-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.analytics-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background-color: #fcfcfc;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.analytics-arrow {
+    font-size: 24px;
+    color: var(--border-color);
+    font-weight: 600;
+    margin: 2px 0; /* <-- CHANGE to a smaller vertical margin */
+}
+
+.analytics-icon-wrapper {
+  padding: 12px;
+  border-radius: 50%;
+  margin-right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.analytics-text-wrapper p, .analytics-text-wrapper h4 {
+    margin: 0;
+}
+
+.analytics-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.analytics-question {
+  font-size: 15px;
+  color: #666;
+  font-style: italic;
+}
+
+.column-centered {
+    justify-content: center;
+}
+
+/* Styles for the Three-Column Layout */
+/* Styles for the Three-Column Layout */
+.three-column-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  text-align: left;
+  padding-bottom: 5px; /* <-- ADD THIS LINE */
+  box-sizing: border-box; /* Ensures padding is included in the height calculation */
+}
+.feature-columns-container {
+  display: flex;
+  flex-grow: 1;
+  gap: 30px;
+  align-items: flex-start;
+  margin-top: 20px;
+}
+
+/* Styles for the FeatureCard component */
+.feature-card-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 25px;
+  background-color: #fcfcfc;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  height: 100%;
+}
+.feature-icon-wrapper {
+  padding: 20px;
+  background-color: var(--accent-color);
+  color: white;
+  border-radius: 50%;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.feature-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 15px 0;
+}
+.feature-description {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #555;
+  margin: 0;
+}
+
+/* --- Add these new rules to the end of your index.css file --- */
+
+/* Styles for the Conclusion & Q&A Slide */
+.conclusion-slide-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+.conclusion-title {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.conclusion-summary-text {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 80%;
+  color: #555;
+  margin-bottom: 40px;
+}
+
+.conclusion-key-takeaways {
+  width: 100%;
+  margin-bottom: 40px;
+}
+
+.takeaway-title {
+  font-size: 22px;
+  font-weight: 600;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--border-color);
+  display: inline-block;
+}
+
+.takeaway-list {
+  list-style-type: '✓ '; /* Checkmark bullet */
+  padding-left: 25px;
+  text-align: left;
+  display: inline-block;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.takeaway-list li {
+  margin-bottom: 10px;
+}
+
+.qa-section {
+  margin-top: auto; /* Pushes this section to the bottom */
+}
+
+.qa-title {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--accent-color);
+  margin: 0;
+}
+
+.qa-thank-you {
+    font-size: 24px;
+    color: #444;
+}
